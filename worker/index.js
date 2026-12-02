@@ -408,7 +408,11 @@ export default {
           });
         }
 
-        const id = slugify(meta.id || meta.name);
+        const { items: existingItems } = await readCatalogue(env);
+        var id = slugify(meta.id || meta.name);
+        if (meta.idTyped === false && existingItems.some((item) => item.id === id)) {
+          id = id + '-' + randomId(2);
+        }
         const version = String(meta.version || '1.0.0');
         const fileName = safeFileName(meta.fileName || `${id}-${version}.bin`);
         const tag = `${id}-v${version}-${Date.now()}`;
