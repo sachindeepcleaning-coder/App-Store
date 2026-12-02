@@ -613,12 +613,30 @@
 
   .footer-inner {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
     color: var(--muted);
     font-size: 0.88rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 10px;
+    width: 100%;
+  }
+
+  .footer-copy {
+    text-align: center;
+  }
+
+  .footer-sep {
+    color: var(--muted);
+    opacity: 0.4;
+    font-size: 0.8em;
   }
 
   .footer-link {
@@ -1247,8 +1265,22 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>&copy; <span id="year">2026</span> Sachin App Store. All rights reserved.</p>
-    <p><a class="footer-link" href="https://sachindeepcleaning-coder.github.io/live-channel/" target="_blank" rel="noopener noreferrer">Tuner &mdash; Live IPTV Player <span class="arrow" aria-hidden="true">&#8599;</span></a></p>
+    <div class="footer-links">
+      <a class="footer-link" href="https://visit-log.sachindeepcleaning.workers.dev/admin" target="_blank" rel="noopener noreferrer">Visit Log &mdash; Admin <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://email-form-lead.web.app/" target="_blank" rel="noopener noreferrer">Email Lead Form <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://aonedeepcleaning.shop/" target="_blank" rel="noopener noreferrer">Aone Deep Cleaning <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://sachincleaning.online/" target="_blank" rel="noopener noreferrer">Sachin Cleaning Online <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://sachindeepcleaning.shop/" target="_blank" rel="noopener noreferrer">Sachin Deep Cleaning <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://balajicleaningservice.shop/" target="_blank" rel="noopener noreferrer">Balaji Cleaning Service <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a class="footer-link" href="https://sachindeepcleaning-coder.github.io/live-channel/" target="_blank" rel="noopener noreferrer">Tuner &mdash; Live IPTV Player <span class="arrow" aria-hidden="true">&#8599;</span></a>
+    </div>
+    <p class="footer-copy">&copy; <span id="year">2026</span> Sachin App Store. All rights reserved.</p>
   </div>
 </footer>
 
