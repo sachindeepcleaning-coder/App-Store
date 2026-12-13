@@ -954,6 +954,12 @@
     color: #b9a7ff;
   }
 
+  .link-badge {
+    background: rgba(45, 212, 191, 0.15);
+    border-color: rgba(45, 212, 191, 0.35);
+    color: #5eead4;
+  }
+
   .dest {
     display: grid;
     gap: 8px;
@@ -1005,6 +1011,10 @@
   }
 
   .dest-panel[hidden] {
+    display: none;
+  }
+
+  #linkFields[hidden] {
     display: none;
   }
 
@@ -1368,6 +1378,18 @@
       <div class="dest-panel" id="panelPrivate">
         <p class="notice">Your private store. The build goes to a private repository and only you can upload or download it, with your password. This is the one you want.</p>
         <div class="field">
+          <label>Add to store</label>
+          <div class="segmented" id="linkModeSelect" role="group" aria-label="Add mode">
+            <button type="button" class="seg active" data-linkmode="file">Upload a file</button>
+            <button type="button" class="seg" data-linkmode="link">Add by link</button>
+          </div>
+        </div>
+        <div class="field" id="linkFields" hidden>
+          <label for="fieldLinkUrl">App link</label>
+          <input type="url" id="fieldLinkUrl" placeholder="https://example.com/my-app" autocomplete="off">
+          <span class="field-hint">No file is uploaded. The app opens this link in a new tab.</span>
+        </div>
+        <div class="field">
           <label for="workerUrl">Store URL</label>
           <input type="text" id="workerUrl" readonly aria-readonly="true">
         </div>
@@ -1579,10 +1601,13 @@
 
     function cardHtml(app) {
       var isPrivate = app.source === 'private';
+      var isLink = app.source === 'link';
+      var linkUrl = isLink ? safeUrl(app.url, ['http:', 'https:']) : '';
       var url = fileUrl(app);
       var hasFile = !!url;
       var tags = '';
       if (isPrivate) tags += '<span class="tag private-badge">Private</span>';
+      if (isLink) tags += '<span class="tag link-badge">Link</span>';
       if (app.source === 'local') tags += '<span class="tag local-badge">On this device</span>';
       if (app.featured) tags += '<span class="tag tag-featured">Featured</span>';
       if (isNew(app)) tags += '<span class="tag tag-new">New</span>';
@@ -1591,23 +1616,29 @@
       if (app.size) tags += '<span class="tag">' + esc(app.size) + '</span>';
 
       var dlHref = safeUrl(url, ['http:', 'https:', 'blob:']);
-      var download = isPrivate
-        ? '<button class="btn btn-primary btn-sm" type="button" data-private-dl="' + esc(app.id) + '">Download</button>'
-        : (hasFile && dlHref
-          ? '<a class="btn btn-primary btn-sm" href="' + esc(dlHref) + '" download>Download</a>'
-          : '<button class="btn btn-ghost btn-sm" type="button" disabled>Not uploaded</button>');
+      var download = isLink
+        ? (linkUrl
+          ? '<a class="btn btn-primary btn-sm" href="' + esc(linkUrl) + '" target="_blank" rel="noopener">Open link</a>'
+          : '<button class="btn btn-ghost btn-sm" type="button" disabled>Not uploaded</button>')
+        : (isPrivate
+          ? '<button class="btn btn-primary btn-sm" type="button" data-private-dl="' + esc(app.id) + '">Download</button>'
+          : (hasFile && dlHref
+            ? '<a class="btn btn-primary btn-sm" href="' + esc(dlHref) + '" download>Download</a>'
+            : '<button class="btn btn-ghost btn-sm" type="button" disabled>Not uploaded</button>'));
 
-      var share = isPrivate
-        ? '<button class="btn btn-ghost btn-sm" type="button" data-share="' + esc(app.id) + '">Share</button>'
-        : '';
+      var share = isLink
+        ? (linkUrl ? '<button class="btn btn-ghost btn-sm" type="button" data-link-share="' + esc(linkUrl) + '">Copy link</button>' : '')
+        : (isPrivate
+          ? '<button class="btn btn-ghost btn-sm" type="button" data-share="' + esc(app.id) + '">Share</button>'
+          : '');
 
       var siteUrl = safeUrl(app.website, ['http:', 'https:', 'mailto:']);
       var website = siteUrl
         ? '<a class="btn btn-ghost btn-sm" href="' + esc(siteUrl) + '" target="_blank" rel="noopener">Site</a>'
         : '';
 
-      var remove = (app.source === 'local' || isPrivate)
-        ? '<button class="btn btn-ghost btn-sm" type="button" data-remove="' + esc(app.id) + '" data-source="' + esc(app.source) + '">Remove</button>'
+      var remove = (app.source === 'local' || isPrivate || isLink)
+        ? '<button class="btn btn-ghost btn-sm" type="button" data-remove="' + esc(app.id) + '" data-source="' + esc(isLink ? 'private' : app.source) + '">Remove</button>'
         : '';
 
       return '<article class="app-card">' +
@@ -1697,6 +1728,16 @@
         });
       });
 
+      grid.querySelectorAll('[data-link-share]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyText(btn.getAttribute('data-link-share')).then(function () {
+            showToast('Link copied to clipboard');
+          }).catch(function () {
+            showToast('Copy failed - select the link manually');
+          });
+        });
+      });
+
       countEl.textContent = list.length === all.length
         ? all.length + (all.length === 1 ? ' app' : ' apps')
         : list.length + ' of ' + all.length + ' apps';
@@ -1718,21 +1759,29 @@
 
         var isLocal = app.source === 'local';
         var isPrivate = app.source === 'private';
+        var isLink = app.source === 'link';
+        var linkUrl = isLink ? safeUrl(app.url, ['http:', 'https:']) : '';
         var url = fileUrl(app);
         var shareLink = isPrivate && app.shareId ? window.Vault.shareUrl(app.shareId) : '';
 
-        var link = isLocal
-          ? '<span class="dl-link dl-none">Saved on this device, no public link</span>'
-          : (isPrivate
-            ? (shareLink
-              ? '<span class="dl-link"><a href="' + esc(shareLink) + '" target="_blank" rel="noopener">' + esc(shareLink) + '</a></span>'
-              : '<span class="dl-link dl-none">Private. Use Share on the card to create a link.</span>')
-            : (url
-              ? '<span class="dl-link"><a href="' + esc(url) + '" download>' + esc(absUrl(url)) + '</a></span>'
-              : '<span class="dl-link dl-none">No file uploaded yet</span>'));
+        var link = isLink
+          ? (linkUrl
+            ? '<span class="dl-link"><a href="' + esc(linkUrl) + '" target="_blank" rel="noopener">' + esc(linkUrl) + '</a></span>'
+            : '<span class="dl-link dl-none">No link saved</span>')
+          : (isLocal
+            ? '<span class="dl-link dl-none">Saved on this device, no public link</span>'
+            : (isPrivate
+              ? (shareLink
+                ? '<span class="dl-link"><a href="' + esc(shareLink) + '" target="_blank" rel="noopener">' + esc(shareLink) + '</a></span>'
+                : '<span class="dl-link dl-none">Private. Use Share on the card to create a link.</span>')
+              : (url
+                ? '<span class="dl-link"><a href="' + esc(url) + '" download>' + esc(absUrl(url)) + '</a></span>'
+                : '<span class="dl-link dl-none">No file uploaded yet</span>')));
 
         var actions;
-        if (isLocal) {
+        if (isLink) {
+          actions = linkUrl ? '<button class="btn btn-ghost btn-sm" type="button" data-copy="' + esc(linkUrl) + '">Copy link</button>' : '';
+        } else if (isLocal) {
           actions = safeUrl(url, ['http:', 'https:', 'blob:'])
             ? '<a class="btn btn-ghost btn-sm" href="' + esc(safeUrl(url, ['http:', 'https:', 'blob:'])) + '" download>Save file</a>'
             : '';
@@ -1751,7 +1800,7 @@
         return '<div class="dl-row">' +
           '<div class="dl-app">' + icon +
             '<div><div class="dl-app-name">' + esc(app.name) + '</div>' +
-            '<div class="dl-app-sub">' + esc(app.version ? 'v' + app.version : 'No version') +
+            '<div class="dl-app-sub">' + esc(app.version ? 'v' + app.version : (isLink ? 'Link' : 'No version')) +
               (app.size ? ' · ' + esc(app.size) : '') +
               (app.updated ? ' · ' + esc(app.updated) : '') +
               (isLocal ? ' · on this device' : '') + '</div></div>' +

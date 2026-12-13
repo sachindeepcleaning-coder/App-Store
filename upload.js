@@ -27,6 +27,11 @@
   var vaultStatus = document.getElementById('vaultStatus');
   var vaultRemember = document.getElementById('vaultRemember');
 
+  var linkModeSelect = document.getElementById('linkModeSelect');
+  var linkFields = document.getElementById('linkFields');
+  var fieldLinkUrl = document.getElementById('fieldLinkUrl');
+  var linkMode = 'file';
+
   var dest = 'private';
   var pickedFile = null;
 
@@ -162,6 +167,23 @@
         : 'Not signed in yet.');
   }
 
+  function refreshUploadChrome() {
+    var linkActive = dest === 'private' && linkMode === 'link';
+    dropzone.style.display = linkActive ? 'none' : '';
+    uploadBtn.textContent = linkActive ? 'Save link' : 'Upload';
+  }
+
+  function setLinkMode(mode) {
+    linkMode = mode === 'link' ? 'link' : 'file';
+    if (linkFields) linkFields.hidden = linkMode !== 'link';
+    if (linkModeSelect) {
+      linkModeSelect.querySelectorAll('.seg').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-linkmode') === linkMode);
+      });
+    }
+    refreshUploadChrome();
+  }
+
   function switchDest(next) {
     dest = next;
     Object.keys(PANELS).forEach(function (key) {
@@ -172,6 +194,7 @@
     });
     showError('');
     if (next === 'private') refreshVaultStatus();
+    refreshUploadChrome();
   }
 
   function openDialog() {
@@ -208,6 +231,8 @@
     fieldVersion.value = '1.0.0';
     fieldDescription.value = '';
     fieldWebsite.value = '';
+    if (fieldLinkUrl) fieldLinkUrl.value = '';
+    setLinkMode('file');
     showError('');
     showProgress('');
   }
@@ -261,9 +286,75 @@
     });
   }
 
+  function normalizeLink(raw) {
+    var value = String(raw || '').trim();
+    if (!value) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = 'https://' + value;
+    try {
+      var parsed = new URL(value);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      return parsed.href;
+    } catch (e) { return null; }
+  }
+
+  function saveLink() {
+    if (!fieldName.value.trim()) { showError('Give the app a name.'); return; }
+    var link = normalizeLink(fieldLinkUrl ? fieldLinkUrl.value : '');
+    if (!link) { showError('Paste a valid app link (starts with http:// or https://).'); return; }
+
+    var pass = vaultPassword.value.trim();
+    if (!pass && !vault.isUnlocked()) {
+      showError('Enter your private store password.');
+      return;
+    }
+    var meta = readMeta();
+
+    uploadBtn.disabled = true;
+    showProgress('Unlocking the store…');
+
+    var ready = pass ? vault.unlock(pass) : Promise.resolve();
+    ready.then(function () {
+      showProgress('Saving the link to your private store…');
+      return existingIds().then(function (used) {
+        var entry = {
+          id: uniqueId(meta.id, used),
+          name: meta.name || meta.id,
+          developer: meta.developer,
+          category: meta.category,
+          version: '',
+          size: '',
+          sizeBytes: 0,
+          description: meta.description,
+          website: meta.website || '',
+          fileName: '',
+          url: link,
+          updated: new Date().toISOString().slice(0, 10),
+          featured: false,
+          source: 'link'
+        };
+        return vault.recordEntry(entry).then(function () { return entry; });
+      });
+    }).then(function (entry) {
+      uploadBtn.disabled = false;
+      resetForm();
+      showProgress('Link saved to your private store.');
+      refreshVaultStatus();
+      setTimeout(function () { closeDialog(); }, 900);
+      idCache = null;
+      emitChange({ type: 'published', app: entry, provider: 'private' });
+    }).catch(function (err) {
+      uploadBtn.disabled = false;
+      var message = err && err.message ? err.message : 'Could not save the link.';
+      if (err && err.status === 401) message = 'That password was not accepted.';
+      showError(message);
+      showProgress('');
+    });
+  }
+
   function publishToPrivate() {
     showError('');
     showProgress('');
+    if (linkMode === 'link') { saveLink(); return; }
     if (!requireFileAndName()) return;
 
     var pass = vaultPassword.value.trim();
@@ -327,6 +418,13 @@
     var btn = ev.target.closest('.seg');
     if (!btn) return;
     switchDest(btn.getAttribute('data-dest'));
+  });
+
+  if (linkModeSelect) linkModeSelect.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.seg');
+    if (!btn) return;
+    setLinkMode(btn.getAttribute('data-linkmode'));
+    showError('');
   });
 
   el('tokenSave').addEventListener('click', function () {
@@ -436,6 +534,7 @@
   };
 
   switchDest('private');
+  setLinkMode('file');
   refreshTokenStatus();
   refreshVaultStatus();
 })();
