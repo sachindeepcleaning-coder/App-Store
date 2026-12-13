@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sachin App Store</title>
 <meta name="description" content="Sachin App Store - a personal app library. Browse every app, download the latest build, and find any direct download link in one place.">
-<meta name="theme-color" content="#050810">
+<meta name="theme-color" content="#0b0906">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://app-store.sachindeepcleaning.workers.dev https://api.github.com https://uploads.github.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta property="og:title" content="Sachin App Store">
 <meta property="og:description" content="Your personal app library. Browse, download, and keep every link in one place.">
@@ -20,22 +20,22 @@
   }
 
   :root {
-    --bg: #050810;
-    --bg-soft: #0a0f1e;
-    --card: #0e1628;
-    --card-hi: #17233f;
-    --line: rgba(148, 163, 255, 0.10);
-    --line-hi: rgba(148, 163, 255, 0.22);
-    --text: #f1f4ff;
-    --muted: #9aa8cc;
-    --accent: #7c5cff;
-    --accent-2: #22d3ee;
-    --accent-deep: #5b3df0;
+    --bg: #0b0906;
+    --bg-soft: #14100b;
+    --card: #1a1510;
+    --card-hi: #241b12;
+    --line: rgba(251, 191, 36, 0.10);
+    --line-hi: rgba(251, 191, 36, 0.22);
+    --text: #fdf6ec;
+    --muted: #b3a189;
+    --accent: #f59e0b;
+    --accent-2: #fb923c;
+    --accent-deep: #b45309;
     --ok: #34d399;
     --radius: 18px;
     --container: 1180px;
-    --shadow: 0 24px 54px rgba(1, 4, 14, 0.6);
-    --glow: 0 12px 38px rgba(124, 92, 255, 0.38);
+    --shadow: 0 24px 54px rgba(0, 0, 0, 0.6);
+    --glow: 0 12px 38px rgba(245, 158, 11, 0.38);
   }
 
   html {
@@ -57,14 +57,14 @@
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(980px 540px at 10% -10%, rgba(124, 92, 255, 0.30), transparent 62%),
-      radial-gradient(820px 500px at 90% 2%, rgba(34, 211, 238, 0.18), transparent 64%),
-      radial-gradient(1100px 620px at 50% 112%, rgba(91, 61, 240, 0.14), transparent 66%);
+      radial-gradient(980px 540px at 10% -10%, rgba(245, 158, 11, 0.30), transparent 62%),
+      radial-gradient(820px 500px at 90% 2%, rgba(249, 115, 22, 0.18), transparent 64%),
+      radial-gradient(1100px 620px at 50% 112%, rgba(180, 83, 9, 0.14), transparent 66%);
   }
 
   ::selection {
-    background: rgba(124, 92, 255, 0.55);
-    color: #ffffff;
+    background: rgba(245, 158, 11, 0.55);
+    color: #201304;
   }
 
   :focus-visible {
@@ -73,7 +73,7 @@
   }
 
   html {
-    scrollbar-color: rgba(124, 92, 255, 0.55) transparent;
+    scrollbar-color: rgba(245, 158, 11, 0.55) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -85,9 +85,9 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(124, 92, 255, 0.65), rgba(34, 211, 238, 0.45));
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.65), rgba(249, 115, 22, 0.45));
     border-radius: 999px;
-    border: 2px solid #050810;
+    border: 2px solid #0b0906;
   }
 
   a {
@@ -119,11 +119,11 @@
     position: sticky;
     top: 0;
     z-index: 60;
-    background: rgba(5, 8, 16, 0.78);
+    background: rgba(11, 9, 6, 0.78);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 10px 34px rgba(1, 4, 14, 0.35);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
   }
 
   .header-inner {
@@ -151,10 +151,10 @@
     flex: 0 0 38px;
     border-radius: 11px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #08101f;
+    color: #221503;
     font-size: 1rem;
     font-weight: 800;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px rgba(124, 92, 255, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px rgba(245, 158, 11, 0.45);
   }
 
   .nav {
@@ -195,26 +195,26 @@
   }
 
   .btn-primary {
-    background: linear-gradient(180deg, #8f6bff, var(--accent-deep));
-    color: #fff;
+    background: linear-gradient(180deg, #fbbf24, var(--accent-deep));
+    color: #201304;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--glow);
   }
 
   .btn-primary:hover {
-    background: linear-gradient(180deg, #9d7dff, #6a48ff);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 42px rgba(124, 92, 255, 0.5);
+    background: linear-gradient(180deg, #fcd34d, #ea580c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 42px rgba(245, 158, 11, 0.5);
   }
 
   .btn-ghost {
-    background: rgba(148, 163, 255, 0.07);
+    background: rgba(251, 191, 36, 0.07);
     border: 1px solid var(--line-hi);
     color: var(--text);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .btn-ghost:hover {
-    background: rgba(148, 163, 255, 0.13);
-    border-color: rgba(148, 163, 255, 0.38);
+    background: rgba(251, 191, 36, 0.13);
+    border-color: rgba(251, 191, 36, 0.38);
   }
 
   .btn-sm {
@@ -244,9 +244,9 @@
     display: inline-block;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(124, 92, 255, 0.18);
-    border: 1px solid rgba(124, 92, 255, 0.42);
-    color: #c9bcff;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    color: #fcd34d;
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -259,7 +259,7 @@
     line-height: 1.12;
     letter-spacing: -0.03em;
     margin-bottom: 18px;
-    background: linear-gradient(118deg, #ffffff 22%, #c4b5fd 58%, #67e8f9 92%);
+    background: linear-gradient(118deg, #ffffff 22%, #fde68a 58%, #fdba74 92%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -323,12 +323,12 @@
   }
 
   .searchbar input::placeholder {
-    color: #6b7899;
+    color: #8a7a63;
   }
 
   .searchbar input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18), 0 12px 34px rgba(124, 92, 255, 0.16);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 12px 34px rgba(245, 158, 11, 0.16);
   }
 
   .searchbar svg {
@@ -360,7 +360,7 @@
   .chip {
     padding: 8px 16px;
     border-radius: 999px;
-    background: rgba(148, 163, 255, 0.06);
+    background: rgba(251, 191, 36, 0.06);
     border: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.87rem;
@@ -371,14 +371,14 @@
   .chip:hover {
     color: var(--text);
     border-color: var(--line-hi);
-    background: rgba(148, 163, 255, 0.10);
+    background: rgba(251, 191, 36, 0.10);
   }
 
   .chip.active {
-    background: linear-gradient(180deg, #8f6bff, var(--accent-deep));
+    background: linear-gradient(180deg, #fbbf24, var(--accent-deep));
     border-color: transparent;
-    color: #fff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(124, 92, 255, 0.4);
+    color: #201304;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(245, 158, 11, 0.4);
   }
 
   .result-count {
@@ -399,7 +399,7 @@
     font-size: clamp(1.5rem, 3.2vw, 2.05rem);
     letter-spacing: -0.02em;
     margin-bottom: 10px;
-    background: linear-gradient(100deg, #ffffff 35%, #c4b5fd 85%);
+    background: linear-gradient(100deg, #ffffff 35%, #fde68a 85%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -422,15 +422,15 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 22px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(1, 4, 14, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(0, 0, 0, 0.35);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     animation: rise 0.4s ease both;
   }
 
   .app-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(124, 92, 255, 0.45);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow), 0 0 0 1px rgba(124, 92, 255, 0.12), 0 16px 44px rgba(124, 92, 255, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow), 0 0 0 1px rgba(245, 158, 11, 0.12), 0 16px 44px rgba(245, 158, 11, 0.16);
   }
 
   @keyframes rise {
@@ -460,9 +460,9 @@
     place-items: center;
     font-size: 1.4rem;
     font-weight: 700;
-    color: #08101f;
+    color: #221503;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px rgba(1, 4, 14, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px rgba(0, 0, 0, 0.45);
   }
 
   .app-icon img {
@@ -509,7 +509,7 @@
   .tag {
     padding: 4px 11px;
     border-radius: 999px;
-    background: rgba(148, 163, 255, 0.08);
+    background: rgba(251, 191, 36, 0.08);
     border: 1px solid var(--line);
     font-size: 0.75rem;
     color: var(--muted);
@@ -522,8 +522,8 @@
   }
 
   .tag-new {
-    background: rgba(34, 211, 238, 0.14);
-    border-color: rgba(34, 211, 238, 0.3);
+    background: rgba(249, 115, 22, 0.14);
+    border-color: rgba(249, 115, 22, 0.3);
     color: var(--accent-2);
   }
 
@@ -572,12 +572,12 @@
     flex-wrap: wrap;
     padding: 18px 22px;
     border-bottom: 1px solid var(--line-hi);
-    background: linear-gradient(90deg, rgba(124, 92, 255, 0.20), rgba(34, 211, 238, 0.08) 55%, rgba(23, 35, 63, 0.4));
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.20), rgba(249, 115, 22, 0.08) 55%, rgba(36, 27, 18, 0.4));
   }
 
   .dl-head h3 {
     font-size: 1rem;
-    background: linear-gradient(100deg, #ffffff 30%, #c4b5fd 80%);
+    background: linear-gradient(100deg, #ffffff 30%, #fde68a 80%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -594,7 +594,7 @@
   }
 
   .dl-row:hover {
-    background: rgba(124, 92, 255, 0.08);
+    background: rgba(245, 158, 11, 0.08);
   }
 
   .dl-row:last-child {
@@ -617,9 +617,9 @@
     place-items: center;
     font-size: 0.95rem;
     font-weight: 700;
-    color: #08101f;
+    color: #221503;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(1, 4, 14, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
   }
 
   .dl-app-icon img {
@@ -642,7 +642,7 @@
   .dl-link {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.82rem;
-    color: #8fc3ff;
+    color: #fcd34d;
     overflow-wrap: anywhere;
     min-width: 0;
   }
@@ -652,7 +652,7 @@
   }
 
   .dl-none {
-    color: #8fa3cc;
+    color: #a08c6d;
     font-style: italic;
   }
 
@@ -662,11 +662,11 @@
   }
 
   .site-footer {
-    border-top: 1px solid rgba(124, 92, 255, 0.30);
+    border-top: 1px solid rgba(245, 158, 11, 0.30);
     padding: 28px 0;
     margin-top: 20px;
-    background: linear-gradient(180deg, rgba(124, 92, 255, 0.09), rgba(5, 8, 16, 0.2) 60%);
-    box-shadow: inset 0 1px 0 rgba(124, 92, 255, 0.14);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), rgba(11, 9, 6, 0.2) 60%);
+    box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.14);
   }
 
   .footer-inner {
@@ -705,14 +705,14 @@
     border-radius: 999px;
     border: 1px solid transparent;
     font-weight: 600;
-    color: #a9bce0;
+    color: #d3c2a4;
     transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
   }
 
   .footer-link:hover {
     color: #ffffff;
-    background: rgba(124, 92, 255, 0.16);
-    border-color: rgba(124, 92, 255, 0.42);
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.42);
   }
 
   .footer-link .arrow {
@@ -732,7 +732,7 @@
     padding: 12px 22px;
     border-radius: 999px;
     background: var(--text);
-    color: #0a1020;
+    color: #14100b;
     font-size: 0.88rem;
     font-weight: 600;
     opacity: 0;
@@ -758,7 +758,7 @@
     border-radius: 20px;
     background: var(--bg-soft);
     color: var(--text);
-    box-shadow: 0 30px 80px rgba(2, 6, 20, 0.72);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
     overflow: hidden;
   }
 
@@ -826,7 +826,7 @@
   .dropzone:hover,
   .dropzone.dragging {
     border-color: var(--accent);
-    background: rgba(124, 92, 255, 0.10);
+    background: rgba(245, 158, 11, 0.10);
   }
 
   .dropzone.has-file {
@@ -900,7 +900,7 @@
   .field textarea:focus,
   .field select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18), 0 8px 24px rgba(124, 92, 255, 0.14);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18), 0 8px 24px rgba(245, 158, 11, 0.14);
   }
 
   .field textarea {
@@ -984,8 +984,8 @@
   }
 
   .upload-progress {
-    background: rgba(34, 211, 238, 0.1);
-    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid rgba(249, 115, 22, 0.35);
     color: var(--accent-2);
     padding: 11px 14px;
     border-radius: 10px;
@@ -1004,15 +1004,15 @@
   }
 
   .local-badge {
-    background: rgba(245, 158, 11, 0.15);
-    border-color: rgba(245, 158, 11, 0.35);
-    color: #fbbf24;
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.35);
+    color: #fda4af;
   }
 
   .private-badge {
-    background: rgba(124, 92, 255, 0.18);
-    border-color: rgba(124, 92, 255, 0.42);
-    color: #b9a7ff;
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.42);
+    color: #fcd34d;
   }
 
   .link-badge {
@@ -1058,8 +1058,8 @@
   }
 
   .seg.active {
-    background: linear-gradient(135deg, var(--accent), #6344e8);
-    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #ea580c);
+    color: #201304;
   }
 
   .dest-panel {
@@ -1087,9 +1087,9 @@
     place-items: center;
     padding: 24px;
     background:
-      radial-gradient(980px 540px at 12% -10%, rgba(124, 92, 255, 0.30), transparent 62%),
-      radial-gradient(820px 500px at 88% 0%, rgba(34, 211, 238, 0.18), transparent 64%),
-      radial-gradient(1000px 600px at 50% 115%, rgba(91, 61, 240, 0.16), transparent 66%),
+      radial-gradient(980px 540px at 12% -10%, rgba(245, 158, 11, 0.30), transparent 62%),
+      radial-gradient(820px 500px at 88% 0%, rgba(249, 115, 22, 0.18), transparent 64%),
+      radial-gradient(1000px 600px at 50% 115%, rgba(180, 83, 9, 0.16), transparent 66%),
       var(--bg);
   }
 
@@ -1109,10 +1109,10 @@
     gap: 14px;
     padding: 36px 30px 30px;
     text-align: center;
-    background: linear-gradient(165deg, rgba(23, 35, 63, 0.94), rgba(11, 17, 32, 0.96));
-    border: 1px solid rgba(148, 163, 255, 0.22);
+    background: linear-gradient(165deg, rgba(36, 27, 18, 0.94), rgba(20, 16, 11, 0.96));
+    border: 1px solid rgba(251, 191, 36, 0.22);
     border-radius: 22px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 34px 80px rgba(1, 4, 14, 0.65), 0 0 70px rgba(124, 92, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 34px 80px rgba(0, 0, 0, 0.65), 0 0 70px rgba(245, 158, 11, 0.12);
   }
 
   .lock-card .brand-mark {
@@ -1149,7 +1149,7 @@
 
   .lock-input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
   }
 
   .lock-card .btn {
