@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sachin App Store</title>
 <meta name="description" content="Sachin App Store - a personal app library. Browse every app, download the latest build, and find any direct download link in one place.">
-<meta name="theme-color" content="#070b16">
+<meta name="theme-color" content="#050810">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://app-store.sachindeepcleaning.workers.dev https://api.github.com https://uploads.github.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta property="og:title" content="Sachin App Store">
 <meta property="og:description" content="Your personal app library. Browse, download, and keep every link in one place.">
@@ -20,20 +20,22 @@
   }
 
   :root {
-    --bg: #070b16;
-    --bg-soft: #0b1020;
-    --card: #111a2e;
-    --card-hi: #16203a;
-    --line: rgba(255, 255, 255, 0.09);
-    --line-hi: rgba(255, 255, 255, 0.16);
-    --text: #e9edf7;
-    --muted: #8f9cba;
+    --bg: #050810;
+    --bg-soft: #0a0f1e;
+    --card: #0e1628;
+    --card-hi: #17233f;
+    --line: rgba(148, 163, 255, 0.10);
+    --line-hi: rgba(148, 163, 255, 0.22);
+    --text: #f1f4ff;
+    --muted: #9aa8cc;
     --accent: #7c5cff;
     --accent-2: #22d3ee;
+    --accent-deep: #5b3df0;
     --ok: #34d399;
     --radius: 18px;
     --container: 1180px;
-    --shadow: 0 18px 44px rgba(2, 6, 20, 0.55);
+    --shadow: 0 24px 54px rgba(1, 4, 14, 0.6);
+    --glow: 0 12px 38px rgba(124, 92, 255, 0.38);
   }
 
   html {
@@ -55,8 +57,37 @@
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(900px 500px at 12% -8%, rgba(124, 92, 255, 0.22), transparent 60%),
-      radial-gradient(760px 460px at 88% 4%, rgba(34, 211, 238, 0.14), transparent 62%);
+      radial-gradient(980px 540px at 10% -10%, rgba(124, 92, 255, 0.30), transparent 62%),
+      radial-gradient(820px 500px at 90% 2%, rgba(34, 211, 238, 0.18), transparent 64%),
+      radial-gradient(1100px 620px at 50% 112%, rgba(91, 61, 240, 0.14), transparent 66%);
+  }
+
+  ::selection {
+    background: rgba(124, 92, 255, 0.55);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+
+  html {
+    scrollbar-color: rgba(124, 92, 255, 0.55) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(124, 92, 255, 0.65), rgba(34, 211, 238, 0.45));
+    border-radius: 999px;
+    border: 2px solid #050810;
   }
 
   a {
@@ -88,9 +119,11 @@
     position: sticky;
     top: 0;
     z-index: 60;
-    background: rgba(7, 11, 22, 0.82);
-    backdrop-filter: blur(14px);
+    background: rgba(5, 8, 16, 0.78);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
     border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 34px rgba(1, 4, 14, 0.35);
   }
 
   .header-inner {
@@ -121,6 +154,7 @@
     color: #08101f;
     font-size: 1rem;
     font-weight: 800;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px rgba(124, 92, 255, 0.45);
   }
 
   .nav {
@@ -161,23 +195,26 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, var(--accent), #6344e8);
+    background: linear-gradient(180deg, #8f6bff, var(--accent-deep));
     color: #fff;
-    box-shadow: 0 10px 26px rgba(124, 92, 255, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--glow);
   }
 
   .btn-primary:hover {
-    box-shadow: 0 14px 32px rgba(124, 92, 255, 0.42);
+    background: linear-gradient(180deg, #9d7dff, #6a48ff);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 42px rgba(124, 92, 255, 0.5);
   }
 
   .btn-ghost {
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(148, 163, 255, 0.07);
     border: 1px solid var(--line-hi);
     color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(148, 163, 255, 0.13);
+    border-color: rgba(148, 163, 255, 0.38);
   }
 
   .btn-sm {
@@ -207,9 +244,9 @@
     display: inline-block;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(124, 92, 255, 0.16);
-    border: 1px solid rgba(124, 92, 255, 0.34);
-    color: #b9a7ff;
+    background: rgba(124, 92, 255, 0.18);
+    border: 1px solid rgba(124, 92, 255, 0.42);
+    color: #c9bcff;
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -222,7 +259,7 @@
     line-height: 1.12;
     letter-spacing: -0.03em;
     margin-bottom: 18px;
-    background: linear-gradient(120deg, #ffffff 30%, #b9a7ff 75%, #7ce3f5);
+    background: linear-gradient(118deg, #ffffff 22%, #c4b5fd 58%, #67e8f9 92%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -291,7 +328,7 @@
 
   .searchbar input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18), 0 12px 34px rgba(124, 92, 255, 0.16);
   }
 
   .searchbar svg {
@@ -323,7 +360,7 @@
   .chip {
     padding: 8px 16px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(148, 163, 255, 0.06);
     border: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.87rem;
@@ -334,12 +371,14 @@
   .chip:hover {
     color: var(--text);
     border-color: var(--line-hi);
+    background: rgba(148, 163, 255, 0.10);
   }
 
   .chip.active {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: linear-gradient(180deg, #8f6bff, var(--accent-deep));
+    border-color: transparent;
     color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(124, 92, 255, 0.4);
   }
 
   .result-count {
@@ -375,18 +414,19 @@
   .app-card {
     display: flex;
     flex-direction: column;
-    background: var(--card);
+    background: linear-gradient(165deg, var(--card-hi), var(--card) 58%);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 22px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(1, 4, 14, 0.35);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     animation: rise 0.4s ease both;
   }
 
   .app-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--line-hi);
-    box-shadow: var(--shadow);
+    transform: translateY(-4px);
+    border-color: rgba(124, 92, 255, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow), 0 0 0 1px rgba(124, 92, 255, 0.12), 0 16px 44px rgba(124, 92, 255, 0.16);
   }
 
   @keyframes rise {
@@ -418,6 +458,7 @@
     font-weight: 700;
     color: #08101f;
     overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px rgba(1, 4, 14, 0.45);
   }
 
   .app-icon img {
@@ -462,9 +503,9 @@
   }
 
   .tag {
-    padding: 4px 10px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.06);
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(148, 163, 255, 0.08);
     border: 1px solid var(--line);
     font-size: 0.75rem;
     color: var(--muted);
@@ -839,7 +880,7 @@
   .field textarea:focus,
   .field select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.16);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18), 0 8px 24px rgba(124, 92, 255, 0.14);
   }
 
   .field textarea {
@@ -1026,8 +1067,9 @@
     place-items: center;
     padding: 24px;
     background:
-      radial-gradient(900px 500px at 15% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
-      radial-gradient(760px 460px at 85% 0%, rgba(34, 211, 238, 0.12), transparent 62%),
+      radial-gradient(980px 540px at 12% -10%, rgba(124, 92, 255, 0.30), transparent 62%),
+      radial-gradient(820px 500px at 88% 0%, rgba(34, 211, 238, 0.18), transparent 64%),
+      radial-gradient(1000px 600px at 50% 115%, rgba(91, 61, 240, 0.16), transparent 66%),
       var(--bg);
   }
 
@@ -1047,10 +1089,10 @@
     gap: 14px;
     padding: 36px 30px 30px;
     text-align: center;
-    background: var(--card);
-    border: 1px solid var(--line-hi);
+    background: linear-gradient(165deg, rgba(23, 35, 63, 0.94), rgba(11, 17, 32, 0.96));
+    border: 1px solid rgba(148, 163, 255, 0.22);
     border-radius: 22px;
-    box-shadow: 0 30px 70px rgba(2, 6, 20, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 34px 80px rgba(1, 4, 14, 0.65), 0 0 70px rgba(124, 92, 255, 0.12);
   }
 
   .lock-card .brand-mark {
