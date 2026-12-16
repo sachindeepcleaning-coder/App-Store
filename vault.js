@@ -2,48 +2,110 @@ window.Vault = (function () {
   'use strict';
 
   var CONFIG = window.STORE_CONFIG || {};
-  var REMEMBER_KEY = 'sasin-appstore-remember';
-  var TOKEN_KEY = 'sasin-appstore-token';
-  var TOKEN_EXPIRES_KEY = 'sasin-appstore-token-expires';
+  var REMEMBER_KEY = 'sachin-appstore-remember';
+  var TOKEN_KEY = 'sachin-appstore-session';
+  var TOKEN_EXPIRES_KEY = 'sachin-appstore-session-expires';
+  // Pre-rename keys ("sasin" typo). Read once, migrate, delete.
+  var LEGACY_KEYS = {
+    'sachin-appstore-remember': 'sasin-appstore-remember',
+    'sachin-appstore-session': 'sasin-appstore-token',
+    'sachin-appstore-session-expires': 'sasin-appstore-token-expires'
+  };
   var DEFAULT_URL = 'https://app-store.sachindeepcleaning.workers.dev';
   var MAX_WORKER_UPLOAD = 95 * 1024 * 1024;
+  var MAX_LARGE_UPLOAD = 2 * 1024 * 1024 * 1024;
+  var MAX_META_CHARS = 6000;
 
   function workerUrl() {
     return String(CONFIG.workerUrl || DEFAULT_URL).replace(/\/+$/, '');
   }
 
-  function rememberToken() {
-    try { return window.localStorage.getItem(REMEMBER_KEY) || ''; } catch (e) { return ''; }
-  }
-
-  function setRememberToken(value) {
+  function storageGet(storage, key) {
     try {
-      if (value) window.localStorage.setItem(REMEMBER_KEY, value);
-      else window.localStorage.removeItem(REMEMBER_KEY);
-    } catch (e) { /* ignore */ }
-  }
-
-  function sessionToken() {
-    try {
-      var stored = window.sessionStorage.getItem(TOKEN_KEY) || '';
-      var expires = Number(window.sessionStorage.getItem(TOKEN_EXPIRES_KEY) || 0);
-      if (stored && expires > Date.now()) return stored;
+      var value = storage.getItem(key);
+      if (value) return value;
+      var legacy = LEGACY_KEYS[key];
+      if (legacy) {
+        value = storage.getItem(legacy);
+        // The old session key collided with the GitHub-token key; only
+        // migrate values that are actually store tokens.
+        if (value && key !== REMEMBER_KEY && !/^\d+\.(session|remember)\.[0-9a-f]+$/.test(value) &&
+            !/^\d+$/.test(value)) {
+          value = '';
+        }
+        if (value) {
+          storage.setItem(key, value);
+          storage.removeItem(legacy);
+          return value;
+        }
+      }
     } catch (e) { /* ignore */ }
     return '';
   }
 
-  function setSessionToken(value, expires) {
+  function storageSet(storage, key, value) {
     try {
-      window.sessionStorage.setItem(TOKEN_KEY, value || '');
-      window.sessionStorage.setItem(TOKEN_EXPIRES_KEY, String(expires || 0));
+      if (value) storage.setItem(key, value);
+      else storage.removeItem(key);
+      if (LEGACY_KEYS[key]) {
+        var legacyValue = storage.getItem(LEGACY_KEYS[key]) || '';
+        if (key === REMEMBER_KEY || /^\d+\.(session|remember)\.[0-9a-f]+$/.test(legacyValue) ||
+            /^\d+$/.test(legacyValue)) {
+          storage.removeItem(LEGACY_KEYS[key]);
+        }
+      }
     } catch (e) { /* ignore */ }
   }
 
+  // Tokens are "<expiryMs>.<payload>.<signature>"; the expiry is readable
+  // client-side so an expired remember token never counts as unlocked.
+  function tokenExpiry(token) {
+    var expiry = Number(String(token || '').split('.')[0]);
+    return Number.isFinite(expiry) ? expiry : 0;
+  }
+
+  function rememberToken() {
+    var token = storageGet(window.localStorage, REMEMBER_KEY);
+    if (token && tokenExpiry(token) <= Date.now()) {
+      setRememberToken('');
+      return '';
+    }
+    return token;
+  }
+
+  function setRememberToken(value) {
+    storageSet(window.localStorage, REMEMBER_KEY, value || '');
+  }
+
+  function sessionToken() {
+    var stored = storageGet(window.sessionStorage, TOKEN_KEY);
+    var expires = Number(storageGet(window.sessionStorage, TOKEN_EXPIRES_KEY) || 0);
+    if (stored && expires > Date.now() && tokenExpiry(stored) > Date.now()) return stored;
+    if (stored) clearSessionToken();
+    return '';
+  }
+
+  function setSessionToken(value, expires) {
+    storageSet(window.sessionStorage, TOKEN_KEY, value || '');
+    storageSet(window.sessionStorage, TOKEN_EXPIRES_KEY, String(expires || 0));
+  }
+
   function clearSessionToken() {
-    try {
-      window.sessionStorage.removeItem(TOKEN_KEY);
-      window.sessionStorage.removeItem(TOKEN_EXPIRES_KEY);
-    } catch (e) { /* ignore */ }
+    storageSet(window.sessionStorage, TOKEN_KEY, '');
+    storageSet(window.sessionStorage, TOKEN_EXPIRES_KEY, '');
+  }
+
+  // The x-app-meta header has a size budget: trim the description (the
+  // only field that can realistically blow it) instead of failing.
+  function encodeMeta(meta) {
+    var copy = {};
+    Object.keys(meta || {}).forEach(function (key) { copy[key] = meta[key]; });
+    var encoded = JSON.stringify(copy);
+    while (encoded.length > MAX_META_CHARS && copy.description) {
+      copy.description = copy.description.slice(0, Math.floor(copy.description.length / 2));
+      encoded = JSON.stringify(copy);
+    }
+    return encoded;
   }
 
   function request(path, options) {
@@ -56,7 +118,7 @@ window.Vault = (function () {
       body = JSON.stringify(opts.json);
     }
     if (opts.meta) {
-      headers['x-app-meta'] = JSON.stringify(opts.meta);
+      headers['x-app-meta'] = encodeMeta(opts.meta);
     }
     if (opts.token) {
       headers['x-store-token'] = opts.token;
@@ -86,16 +148,15 @@ window.Vault = (function () {
     });
   }
 
-  function unlock(pass) {
-    return request('/session', { method: 'POST', json: { password: pass } }).then(function (data) {
+  // One password POST mints the session token and, when asked, the
+  // remember token. The password is sent exactly as typed (no trimming).
+  function unlock(pass, remember) {
+    return request('/session', {
+      method: 'POST',
+      json: { password: pass, remember: !!remember }
+    }).then(function (data) {
       setSessionToken(data.token, data.expires);
-      return data;
-    });
-  }
-
-  function remember(pass) {
-    return request('/remember', { method: 'POST', json: { password: pass } }).then(function (data) {
-      setRememberToken(data.token);
+      setRememberToken(remember ? (data.rememberToken || '') : '');
       return data;
     });
   }
@@ -120,15 +181,60 @@ window.Vault = (function () {
     });
   }
 
-  function upload(meta, file) {
+  // XHR sends a File/Blob straight from disk with real progress; fetch
+  // would work too but cannot report upload progress. Crucially, neither
+  // path loads the file into JS memory via arrayBuffer().
+  function xhrUpload(url, headers, file, onProgress) {
+    if (typeof window.XMLHttpRequest !== 'function') {
+      return window.fetch(url, { method: 'POST', headers: headers, body: file })
+        .then(function (res) {
+          return res.text().then(function (text) {
+            var data = {};
+            try { data = JSON.parse(text); } catch (e) { data = {}; }
+            if (!res.ok) {
+              var err = new Error(data.error || data.message || ('Upload failed with ' + res.status));
+              err.status = res.status;
+              throw err;
+            }
+            return data;
+          });
+        });
+    }
+    return new Promise(function (resolve, reject) {
+      var xhr = new window.XMLHttpRequest();
+      xhr.open('POST', url);
+      Object.keys(headers).forEach(function (key) { xhr.setRequestHeader(key, headers[key]); });
+      if (xhr.upload && onProgress) {
+        xhr.upload.onprogress = function (ev) {
+          if (ev.lengthComputable && ev.total > 0) {
+            onProgress(Math.round((ev.loaded / ev.total) * 100));
+          }
+        };
+      }
+      xhr.onload = function () {
+        var data = {};
+        try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) { data = {}; }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+        } else {
+          var err = new Error(data.error || data.message || ('Upload failed with ' + xhr.status));
+          err.status = xhr.status;
+          err.data = data;
+          reject(err);
+        }
+      };
+      xhr.onerror = function () { reject(new Error('Upload failed. Check your connection and try again.')); };
+      xhr.send(file);
+    });
+  }
+
+  function upload(meta, file, onProgress) {
     return ensureToken().then(function (tok) {
-      return request('/upload', {
-        method: 'POST',
-        token: tok,
-        meta: meta,
-        rawContentType: file.type || 'application/octet-stream',
-        body: file
-      });
+      return xhrUpload(workerUrl() + '/upload', {
+        'Content-Type': file.type || 'application/octet-stream',
+        'x-store-token': tok,
+        'x-app-meta': encodeMeta(meta)
+      }, file, onProgress);
     });
   }
 
@@ -144,35 +250,44 @@ window.Vault = (function () {
     });
   }
 
+  // Best-effort cleanup so a failed large upload doesn't orphan a release.
+  function deleteGithubRelease(owner, repo, releaseId, githubToken) {
+    if (!releaseId || !githubToken) return Promise.resolve();
+    return window.fetch(
+      'https://api.github.com/repos/' + owner + '/' + repo + '/releases/' + releaseId,
+      {
+        method: 'DELETE',
+        headers: {
+          'Authorization': 'Bearer ' + githubToken,
+          'X-GitHub-Api-Version': '2022-11-28'
+        }
+      }
+    ).catch(function () { /* best effort */ });
+  }
+
   function uploadLarge(meta, file, githubToken, onProgress) {
+    if (file.size > MAX_LARGE_UPLOAD) {
+      return Promise.reject(new Error('Files over 2 GB cannot be stored as release assets.'));
+    }
+    var owner = meta.owner || 'sachindeepcleaning-coder';
+    var repo = meta.repo || 'my-apps';
     return createRelease(meta).then(function (release) {
+      owner = release.owner || owner;
+      repo = release.repo || repo;
       if (onProgress) onProgress('Uploading ' + file.name + ' directly to GitHub');
-      return file.arrayBuffer().then(function (buffer) {
-        return window.fetch(
-          'https://uploads.github.com/repos/' +
-            (meta.owner || 'sachindeepcleaning-coder') + '/' +
-            (meta.repo || 'my-apps') + '/releases/' +
-            release.releaseId + '/assets?name=' + encodeURIComponent(release.fileName),
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + githubToken,
-              'Content-Type': 'application/octet-stream',
-              'X-GitHub-Api-Version': '2022-11-28'
-            },
-            body: buffer
-          }
-        ).then(function (res) {
-          return res.text().then(function (text) {
-            var data = {};
-            try { data = JSON.parse(text); } catch (e) { data = {}; }
-            if (!res.ok) {
-              throw new Error(data.message || ('GitHub rejected the upload (' + res.status + ')'));
-            }
-            return data;
-          });
-        });
-      }).then(function (asset) {
+      return xhrUpload(
+        'https://uploads.github.com/repos/' + owner + '/' + repo +
+          '/releases/' + release.releaseId + '/assets?name=' + encodeURIComponent(release.fileName),
+        {
+          'Authorization': 'Bearer ' + githubToken,
+          'Content-Type': 'application/octet-stream',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        file,
+        function (percent) {
+          if (onProgress) onProgress('Uploading ' + file.name + ' directly to GitHub (' + percent + '%)');
+        }
+      ).then(function (asset) {
         var entry = {
           id: meta.id,
           name: meta.name,
@@ -182,6 +297,7 @@ window.Vault = (function () {
           size: meta.size,
           sizeBytes: file.size,
           description: meta.description,
+          website: meta.website || '',
           fileName: asset.name || release.fileName,
           releaseId: release.releaseId,
           assetId: asset.id,
@@ -190,6 +306,11 @@ window.Vault = (function () {
           source: 'private'
         };
         return recordEntry(entry).then(function () { return entry; });
+      }).catch(function (err) {
+        // Asset upload or catalogue write failed: remove the release so
+        // it doesn't linger as an orphaned, unlisted build.
+        return deleteGithubRelease(owner, repo, release.releaseId, githubToken)
+          .then(function () { throw err; });
       });
     });
   }
@@ -238,17 +359,18 @@ window.Vault = (function () {
     setRememberToken: setRememberToken,
     sessionToken: sessionToken,
     unlock: unlock,
-    remember: remember,
     isUnlocked: isUnlocked,
     lock: lock,
     catalogue: catalogue,
     upload: upload,
     uploadLarge: uploadLarge,
+    recordEntry: recordEntry,
     ticket: ticket,
     share: share,
     revokeShare: revokeShare,
     shareUrl: shareUrl,
     remove: remove,
-    maxWorkerUpload: MAX_WORKER_UPLOAD
+    maxWorkerUpload: MAX_WORKER_UPLOAD,
+    maxLargeUpload: MAX_LARGE_UPLOAD
   };
 })();
