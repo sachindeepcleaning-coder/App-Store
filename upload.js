@@ -154,8 +154,8 @@
   function refreshTokenStatus() {
     var token = store.getToken();
     tokenStatus.textContent = token
-      ? 'Token saved in this browser. It is only sent to api.github.com.'
-      : 'No token set. Publishing is unavailable until you add one.';
+      ? 'Token saved for this browser session only. It is only sent to GitHub.'
+      : 'No token set. Files over 95 MB need one; smaller uploads do not.';
   }
 
   function refreshVaultStatus() {
@@ -269,7 +269,6 @@
       website: entry.website,
       updated: entry.updated,
       featured: entry.featured,
-      rating: null,
       source: 'local'
     };
 
@@ -302,7 +301,7 @@
     var link = normalizeLink(fieldLinkUrl ? fieldLinkUrl.value : '');
     if (!link) { showError('Paste a valid app link (starts with http:// or https://).'); return; }
 
-    var pass = vaultPassword.value.trim();
+    var pass = vaultPassword.value;
     if (!pass && !vault.isUnlocked()) {
       showError('Enter your private store password.');
       return;
@@ -312,7 +311,7 @@
     uploadBtn.disabled = true;
     showProgress('Unlocking the store…');
 
-    var ready = pass ? vault.unlock(pass) : Promise.resolve();
+    var ready = pass ? vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)) : Promise.resolve();
     ready.then(function () {
       showProgress('Saving the link to your private store…');
       return existingIds().then(function (used) {
@@ -357,22 +356,28 @@
     if (linkMode === 'link') { saveLink(); return; }
     if (!requireFileAndName()) return;
 
-    var pass = vaultPassword.value.trim();
+    var pass = vaultPassword.value;
     if (!pass && !vault.isUnlocked()) {
       showError('Enter your private store password.');
       return;
     }
     var meta = readMeta();
     meta.fileName = pickedFile.name;
+    meta.size = store.formatSize(pickedFile.size);
 
     uploadBtn.disabled = true;
     showProgress('Unlocking the store…');
 
-    var ready = pass ? vault.unlock(pass) : Promise.resolve();
+    var ready = pass ? vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)) : Promise.resolve();
     ready.then(function () {
       if (pickedFile.size <= vault.maxWorkerUpload) {
         showProgress('Uploading to your private store…');
-        return vault.upload(meta, pickedFile);
+        return vault.upload(meta, pickedFile, function (percent) {
+          showProgress('Uploading to your private store… ' + percent + '%');
+        });
+      }
+      if (pickedFile.size > vault.maxLargeUpload) {
+        throw new Error('Files over 2 GB cannot be stored as release assets.');
       }
 
       var token = store.getToken();
@@ -430,7 +435,7 @@
   el('tokenSave').addEventListener('click', function () {
     var token = tokenInput.value.trim();
     try {
-      store.setToken(token, el('tokenRemember').checked);
+      store.setToken(token);
       tokenInput.value = '';
       refreshTokenStatus();
       showError('');
@@ -455,7 +460,7 @@
     showError('');
     showProgress('');
 
-    var pass = vaultPassword.value.trim();
+    var pass = vaultPassword.value;
     if (!pass) {
       if (vault.isUnlocked()) {
         closeDialog();
@@ -467,7 +472,7 @@
 
     el('vaultUnlock').disabled = true;
     showProgress('Unlocking the store…');
-    vault.unlock(pass).then(function () {
+    vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)).then(function () {
       el('vaultUnlock').disabled = false;
       showProgress('');
       showError('');
