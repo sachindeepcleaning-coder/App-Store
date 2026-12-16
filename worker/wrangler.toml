@@ -9,7 +9,7 @@ GITHUB_OWNER = "sachindeepcleaning-coder"
 GITHUB_REPO = "my-apps"
 GITHUB_BRANCH = "main"
 PASSWORD_MIN_LENGTH = "10"
-LOCKOUT_FREE_ATTEMPTS = "3"
+LOCKOUT_FREE_ATTEMPTS = "4"
 
 [[ratelimits]]
 name = "LOGIN_LIMITER"

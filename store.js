@@ -4,8 +4,8 @@ window.AppStore = (function () {
   var DB_NAME = 'sachin-app-store';
   var DB_VERSION = 1;
   var STORE_NAME = 'apps';
-  var TOKEN_KEY = 'sasin-appstore-token';
-  var MAX_PUBLISH_BYTES = 90 * 1024 * 1024;
+  var TOKEN_KEY = 'sachin-appstore-github-token';
+  var LEGACY_TOKEN_KEY = 'sasin-appstore-token';
 
   function openDb() {
     return new Promise(function (resolve, reject) {
@@ -69,23 +69,36 @@ window.AppStore = (function () {
     });
   }
 
+  // The GitHub token is kept for this browser session only, never in
+  // localStorage: a long-lived PAT sitting on disk is too valuable if
+  // any script on the page is ever compromised. Any token persisted by
+  // older versions is deleted on first read.
   function getToken() {
     try {
-      return window.sessionStorage.getItem(TOKEN_KEY) || window.localStorage.getItem(TOKEN_KEY) || '';
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(LEGACY_TOKEN_KEY);
+      var token = window.sessionStorage.getItem(TOKEN_KEY) || '';
+      if (!token) {
+        token = window.sessionStorage.getItem(LEGACY_TOKEN_KEY) || '';
+        // The old key collided with the store session token; leave
+        // token-shaped values for vault.js to migrate instead.
+        if (/^\d+\.(session|remember)\.[0-9a-f]+$/.test(token)) token = '';
+        if (token) {
+          window.sessionStorage.setItem(TOKEN_KEY, token);
+          window.sessionStorage.removeItem(LEGACY_TOKEN_KEY);
+        }
+      }
+      return token;
     } catch (e) {
       return '';
     }
   }
 
-  function setToken(token, remember) {
+  function setToken(token) {
     clearToken();
     if (!token) return '';
     try {
-      if (remember) {
-        window.localStorage.setItem(TOKEN_KEY, token);
-      } else {
-        window.sessionStorage.setItem(TOKEN_KEY, token);
-      }
+      window.sessionStorage.setItem(TOKEN_KEY, token);
     } catch (e) {
       throw new Error('This browser blocked storage of the token.');
     }
@@ -95,7 +108,9 @@ window.AppStore = (function () {
   function clearToken() {
     try {
       window.sessionStorage.removeItem(TOKEN_KEY);
+      window.sessionStorage.removeItem(LEGACY_TOKEN_KEY);
       window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(LEGACY_TOKEN_KEY);
     } catch (e) {
       return;
     }
@@ -129,12 +144,11 @@ window.AppStore = (function () {
       version: String(meta.version || '1.0.0').trim(),
       size: meta.size || formatSize(file.size),
       description: String(meta.description || '').trim(),
+      fileName: fileName,
       icon: null,
-      file: 'apps/' + id + '/' + fileName,
       website: String(meta.website || '').trim() || null,
       updated: new Date().toISOString().slice(0, 10),
-      featured: !!meta.featured,
-      rating: null
+      featured: !!meta.featured
     };
   }
 
