@@ -1,0 +1,13 @@
+{
+  "description": "Personal app store: static site plus Cloudflare Worker guarding a private catalogue.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "sachin-app-store",
+  "private": true,
+  "scripts": {
+    "check": "node --check app.js && node --check config.js && node --check store.js && node --check upload.js && node --check vault.js && node --check worker/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "module"
+}
