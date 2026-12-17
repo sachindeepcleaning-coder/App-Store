@@ -1142,10 +1142,6 @@
     padding: 13px 22px;
   }
 
-  .lock-remember {
-    justify-content: center;
-  }
-
   .lock-error {
     font-size: 0.86rem;
     color: #fda4af;

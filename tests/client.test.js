@@ -47,14 +47,14 @@ test('slugify/formatSize parity between store.js and worker', () => {
   }
 });
 
-test('expired remember token does not count as unlocked and is cleared', () => {
+test('remember token never counts as unlocked and is cleared', () => {
   const { Vault, localStorage } = loadClient();
-  localStorage.setItem('sachin-appstore-remember', `${Date.now() - 1000}.remember.sig`);
+  localStorage.setItem('sachin-appstore-remember', futureToken('remember'));
+  localStorage.setItem('sasin-appstore-remember', futureToken('remember'));
   assert.equal(Vault.isUnlocked(), false);
   assert.equal(localStorage.getItem('sachin-appstore-remember'), null);
-
-  localStorage.setItem('sachin-appstore-remember', futureToken('remember'));
-  assert.equal(Vault.isUnlocked(), true);
+  assert.equal(localStorage.getItem('sasin-appstore-remember'), null);
+  assert.equal(Vault.rememberToken, undefined);
 });
 
 test('valid session token counts as unlocked (boot restore)', () => {
@@ -78,24 +78,24 @@ test('GitHub PAT is session-only and legacy persisted tokens are deleted', () =>
   assert.equal(AppStore.getToken(), 'ghp_new');
 });
 
-test('unlock sends password untrimmed, one POST, stores remember token', async () => {
+test('unlock sends password untrimmed, one POST, stores no remember token', async () => {
   const calls = [];
   const fetchImpl = async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
     return new Response(JSON.stringify({
       ok: true,
       token: futureToken(),
-      expires: Date.now() + 60_000,
-      rememberToken: futureToken('remember'),
-      rememberExpires: Date.now() + 7 * 24 * 3600 * 1000
+      expires: Date.now() + 60_000
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
-  const { Vault, localStorage } = loadClient({ fetchImpl });
-  await Vault.unlock('  spaced password  ', true);
+  const { Vault, localStorage, sessionStorage } = loadClient({ fetchImpl });
+  localStorage.setItem('sachin-appstore-remember', futureToken('remember'));
+  await Vault.unlock('  spaced password  ');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].body.password, '  spaced password  ');
-  assert.equal(calls[0].body.remember, true);
-  assert.ok(localStorage.getItem('sachin-appstore-remember'));
+  assert.equal('remember' in calls[0].body, false);
+  assert.equal(localStorage.getItem('sachin-appstore-remember'), null);
+  assert.ok(sessionStorage.getItem('sachin-appstore-session'));
 });
 
 test('upload meta header is truncated to fit the budget', async () => {
