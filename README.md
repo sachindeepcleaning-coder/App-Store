@@ -25,9 +25,9 @@ The site itself is a login screen. Nothing about your apps is in the page: the a
 
 Open the site and you get a password prompt. The password is checked by the Worker, not by the page, so it is never embedded in the HTML, and it is sent exactly as typed (leading/trailing spaces count).
 
-Tick **Remember on this device** and the Worker issues a signed token valid for **7 days** that the browser stores; your actual password is **never** written to disk anywhere. Leave it unticked and you get a 1-hour session that survives a page refresh in the same tab, then you are asked again.
+There is no remember-me option: every new visit asks for the password again. Signing in gives a 1-hour session that survives a page refresh in the same tab; close the tab or let the hour pass and you are asked again. Your actual password is **never** written to disk anywhere, and remember tokens stored by older versions are deleted and rejected.
 
-> **Deploy note:** token signing keys are derived from the store password. Deploying the current worker (or changing `STORE_PASSWORD` at any time) revokes every existing session/remember token, so each device signs in once more with the password. Nobody is locked out — the password itself is unchanged — and share links keep working.
+> **Deploy note:** token signing keys are derived from the store password. Changing `STORE_PASSWORD` at any time revokes every existing session token, so each device signs in once more with the password. Nobody is locked out — the password itself is unchanged — and share links keep working.
 
 ## What guards the store
 
@@ -39,7 +39,6 @@ Tick **Remember on this device** and the Worker issues a signed token valid for 
 | Failed login backoff | The first 4 wrong passwords are answered normally (`LOCKOUT_FREE_ATTEMPTS = "4"`). After that each further failure backs off: 10s, 60s, 5 min, 15 min. The counter resets the moment you sign in correctly. |
 | Write attempts | 30 catalogue or upload operations per 60 seconds. |
 | Session token | Signed, scoped to the store, 1 hour, kept in `sessionStorage`. |
-| Remember token | Signed, scoped to the store, 7 days, kept in `localStorage`. Revoked by changing the store password (see deploy note). |
 | Download ticket | Signed, scoped to one file, 15 minutes. Downloads support `Range` requests, so they can resume. |
 | Share links | Random 96-bit ids, expire in 30 days by default, revocable with one click. |
 | CORS | Pinned to `https://sachinapp.store` (localhost origins are reflected for local development only). Other websites cannot drive the API from a browser. |
@@ -52,7 +51,6 @@ The Worker origin is pinned in both `config.js` and the CSP, so the page can onl
 
 ### Residual risks, honestly
 
-- The 7-day remember token lives in `localStorage`, so any script that ever runs on the page origin could read it. The tightened CSP (no inline scripts, self-only sources, escaped rendering) is the mitigation; the token is scoped and short-lived, and changing the password revokes it.
 - The GitHub token used for >95 MB uploads is kept in `sessionStorage` only and deleted when the tab closes; it is never persisted to disk. It still exists in page memory while you use it, so keep it scoped to the `my-apps` repository only.
 - Lockout and rate limits are per client IP, so a distributed guessing attempt is slowed by the coarse limiter and password length, not stopped outright. Use a long password.
 
