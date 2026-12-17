@@ -175,16 +175,24 @@ test('CORS is pinned to the store origin, localhost allowed for dev', async () =
   assert.notEqual(preflight.headers.get('access-control-allow-origin'), '*');
 });
 
-test('one login POST mints session + remember; password change revokes both', async () => {
+test('login mints only a session token; remember tokens are rejected', async () => {
   const { env } = makeWorld();
   const data = await login(env, { remember: true });
-  assert.ok(data.token && data.rememberToken);
-  assert.ok(data.rememberExpires - Date.now() <= __test.REMEMBER_TTL);
-  assert.equal(await __test.verifyToken(env, data.rememberToken, 'remember'), true);
+  assert.ok(data.token);
+  assert.equal('rememberToken' in data, false);
+  assert.equal('rememberExpires' in data, false);
+
+  const remember = await __test.signToken(env, 'remember', 7 * 24 * 60 * 60 * 1000);
+  const catalogue = await worker.fetch(req('/catalogue', { token: remember.token }), env);
+  assert.equal(catalogue.status, 401);
+
+  const rememberRoute = await worker.fetch(req('/remember', {
+    method: 'POST', json: { password: env.STORE_PASSWORD }
+  }), env);
+  assert.equal(rememberRoute.status, 404);
 
   const rotated = { ...env, STORE_PASSWORD: 'a brand new password' };
   assert.equal(await __test.verifyToken(rotated, data.token, 'session'), false);
-  assert.equal(await __test.verifyToken(rotated, data.rememberToken, 'remember'), false);
   // ...but the owner is not locked out: the new password signs in fine.
   const relogin = await login(rotated);
   assert.ok(relogin.token);

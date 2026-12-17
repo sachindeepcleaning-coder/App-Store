@@ -477,7 +477,6 @@
     var lockPassword = document.getElementById('lockPassword');
     var lockBtn = document.getElementById('lockBtn');
     var lockError = document.getElementById('lockError');
-    var lockRemember = document.getElementById('lockRemember');
 
     function lockStore() {
       document.body.classList.add('locked');
@@ -496,7 +495,7 @@
     function unlockStore(pass) {
       lockError.hidden = true;
       lockBtn.disabled = true;
-      var signIn = window.Vault.unlock(pass, lockRemember.checked);
+      var signIn = window.Vault.unlock(pass);
 
       return signIn.then(function () {
         lockPassword.value = '';
@@ -541,8 +540,8 @@
     });
 
     (function boot() {
-      // A still-valid session token (same tab) or remember token
-      // (previous visit) both restore the unlocked store.
+      // Only a still-valid session token from this same tab restores
+      // the unlocked store. A new visit always asks for the password.
       if (!window.Vault || !window.Vault.isUnlocked()) {
         lockStore();
         return;

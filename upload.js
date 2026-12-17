@@ -25,7 +25,6 @@
   var workerUrlInput = document.getElementById('workerUrl');
   var vaultPassword = document.getElementById('vaultPassword');
   var vaultStatus = document.getElementById('vaultStatus');
-  var vaultRemember = document.getElementById('vaultRemember');
 
   var linkModeSelect = document.getElementById('linkModeSelect');
   var linkFields = document.getElementById('linkFields');
@@ -159,12 +158,9 @@
   }
 
   function refreshVaultStatus() {
-    var remembered = vault.rememberToken();
     vaultStatus.textContent = vault.isUnlocked()
-      ? 'Unlocked. Uploads and downloads will use your password.'
-      : (remembered
-        ? 'Signed in on this device. It unlocks automatically.'
-        : 'Not signed in yet.');
+      ? 'Unlocked for this session. Uploads and downloads will use your password.'
+      : 'Not signed in yet. Enter your password to unlock.';
   }
 
   function refreshUploadChrome() {
@@ -311,7 +307,7 @@
     uploadBtn.disabled = true;
     showProgress('Unlocking the store…');
 
-    var ready = pass ? vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)) : Promise.resolve();
+    var ready = pass ? vault.unlock(pass) : Promise.resolve();
     ready.then(function () {
       showProgress('Saving the link to your private store…');
       return existingIds().then(function (used) {
@@ -368,7 +364,7 @@
     uploadBtn.disabled = true;
     showProgress('Unlocking the store…');
 
-    var ready = pass ? vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)) : Promise.resolve();
+    var ready = pass ? vault.unlock(pass) : Promise.resolve();
     ready.then(function () {
       if (pickedFile.size <= vault.maxWorkerUpload) {
         showProgress('Uploading to your private store…');
@@ -472,7 +468,7 @@
 
     el('vaultUnlock').disabled = true;
     showProgress('Unlocking the store…');
-    vault.unlock(pass, !!(vaultRemember && vaultRemember.checked)).then(function () {
+    vault.unlock(pass).then(function () {
       el('vaultUnlock').disabled = false;
       showProgress('');
       showError('');

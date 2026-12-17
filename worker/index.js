@@ -1,15 +1,15 @@
 // Sachin App Store worker.
 //
 // Guards the private catalogue: password login with lockout, signed
-// session/remember/download tokens, catalogue CRUD backed by a private
+// session/download tokens, catalogue CRUD backed by a private
 // GitHub repo (catalogue.json + release assets), share links.
 //
-// Token signing keys are derived from BOTH TOKEN_SECRET and the current
-// STORE_PASSWORD, so changing the store password revokes every session,
-// remember token and download ticket issued before the change. Deploying
-// this version therefore signs every device out once; signing in again
-// with the (unchanged) password restores access. Share links are random
-// ids stored in the catalogue and are unaffected.
+// There is no remember-me token: every new visit asks for the password
+// again, and only a short session token is issued. Token signing keys are
+// derived from BOTH TOKEN_SECRET and the current STORE_PASSWORD, so
+// changing the store password revokes every session and download ticket
+// issued before the change. Share links are random ids stored in the
+// catalogue and are unaffected.
 
 const GITHUB_API = 'https://api.github.com';
 const GITHUB_UPLOAD = 'https://uploads.github.com';
@@ -28,10 +28,8 @@ const MAX_WORKER_UPLOAD = 95 * 1024 * 1024;
 const MAX_ENTRY_BYTES = 64 * 1024;
 const MAX_META_BYTES = 8 * 1024;
 const SESSION_TTL = 60 * 60 * 1000;
-const REMEMBER_TTL = 7 * 24 * 60 * 60 * 1000;
 const TICKET_TTL = 15 * 60 * 1000;
 const CATALOGUE_FILE = 'catalogue.json';
-const AUTH_PAYLOADS = ['session', 'remember'];
 
 function corsHeaders(request) {
   const origin = request && request.headers ? request.headers.get('Origin') || '' : '';
@@ -552,7 +550,7 @@ async function readJsonBody(request, maxBytes = MAX_ENTRY_BYTES) {
 
 async function requireAuth(env, request) {
   const tokenHeader = request.headers.get('x-store-token') || '';
-  return verifyToken(env, tokenHeader, AUTH_PAYLOADS);
+  return verifyToken(env, tokenHeader, 'session');
 }
 
 async function requireWriteLimit(env, request) {
@@ -561,7 +559,7 @@ async function requireWriteLimit(env, request) {
   if (limit === 'limited') throw httpError('Too many requests. Slow down a moment and try again.', 429);
 }
 
-async function handleLogin(request, env, rememberByDefault) {
+async function handleLogin(request, env) {
   const guard = await guardCheck(env, request);
   if (guard.unavailable) {
     return fail(request, 'Sign-in is temporarily unavailable. Try again shortly.', 503);
@@ -588,15 +586,7 @@ async function handleLogin(request, env, rememberByDefault) {
   if (!ok) return fail(request, 'Incorrect password.', 401);
 
   const session = await signToken(env, 'session', SESSION_TTL);
-  const response = { ok: true, token: session.token, expires: session.expires };
-  // One password POST can mint both tokens (previously the client called
-  // /remember and then /session with the same password).
-  if (rememberByDefault || body.remember) {
-    const remember = await signToken(env, 'remember', REMEMBER_TTL);
-    response.rememberToken = remember.token;
-    response.rememberExpires = remember.expires;
-  }
-  return json(request, response);
+  return json(request, { ok: true, token: session.token, expires: session.expires });
 }
 
 async function createRelease(env, meta) {
@@ -641,11 +631,7 @@ export default {
       }
 
       if (url.pathname === '/session' && request.method === 'POST') {
-        return handleLogin(request, env, false);
-      }
-
-      if (url.pathname === '/remember' && request.method === 'POST') {
-        return handleLogin(request, env, true);
+        return handleLogin(request, env);
       }
 
       if (url.pathname === '/upload' && request.method === 'POST') {
@@ -966,6 +952,5 @@ export const __test = {
   takeLimit,
   guardCheck,
   updateCatalogue,
-  REMEMBER_TTL,
   MAX_WORKER_UPLOAD
 };

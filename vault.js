@@ -2,12 +2,13 @@ window.Vault = (function () {
   'use strict';
 
   var CONFIG = window.STORE_CONFIG || {};
-  var REMEMBER_KEY = 'sachin-appstore-remember';
   var TOKEN_KEY = 'sachin-appstore-session';
   var TOKEN_EXPIRES_KEY = 'sachin-appstore-session-expires';
+  // Remember-me was removed: every new visit asks for the password.
+  // Delete tokens stored by older versions so they can never unlock again.
+  var REMEMBER_KEYS = ['sachin-appstore-remember', 'sasin-appstore-remember'];
   // Pre-rename keys ("sasin" typo). Read once, migrate, delete.
   var LEGACY_KEYS = {
-    'sachin-appstore-remember': 'sasin-appstore-remember',
     'sachin-appstore-session': 'sasin-appstore-token',
     'sachin-appstore-session-expires': 'sasin-appstore-token-expires'
   };
@@ -29,7 +30,7 @@ window.Vault = (function () {
         value = storage.getItem(legacy);
         // The old session key collided with the GitHub-token key; only
         // migrate values that are actually store tokens.
-        if (value && key !== REMEMBER_KEY && !/^\d+\.(session|remember)\.[0-9a-f]+$/.test(value) &&
+        if (value && !/^\d+\.session\.[0-9a-f]+$/.test(value) &&
             !/^\d+$/.test(value)) {
           value = '';
         }
@@ -49,7 +50,7 @@ window.Vault = (function () {
       else storage.removeItem(key);
       if (LEGACY_KEYS[key]) {
         var legacyValue = storage.getItem(LEGACY_KEYS[key]) || '';
-        if (key === REMEMBER_KEY || /^\d+\.(session|remember)\.[0-9a-f]+$/.test(legacyValue) ||
+        if (/^\d+\.session\.[0-9a-f]+$/.test(legacyValue) ||
             /^\d+$/.test(legacyValue)) {
           storage.removeItem(LEGACY_KEYS[key]);
         }
@@ -58,23 +59,18 @@ window.Vault = (function () {
   }
 
   // Tokens are "<expiryMs>.<payload>.<signature>"; the expiry is readable
-  // client-side so an expired remember token never counts as unlocked.
+  // client-side so an expired session token never counts as unlocked.
   function tokenExpiry(token) {
     var expiry = Number(String(token || '').split('.')[0]);
     return Number.isFinite(expiry) ? expiry : 0;
   }
 
-  function rememberToken() {
-    var token = storageGet(window.localStorage, REMEMBER_KEY);
-    if (token && tokenExpiry(token) <= Date.now()) {
-      setRememberToken('');
-      return '';
-    }
-    return token;
-  }
-
-  function setRememberToken(value) {
-    storageSet(window.localStorage, REMEMBER_KEY, value || '');
+  function clearRememberToken() {
+    try {
+      REMEMBER_KEYS.forEach(function (key) {
+        window.localStorage.removeItem(key);
+      });
+    } catch (e) { /* ignore */ }
   }
 
   function sessionToken() {
@@ -148,28 +144,30 @@ window.Vault = (function () {
     });
   }
 
-  // One password POST mints the session token and, when asked, the
-  // remember token. The password is sent exactly as typed (no trimming).
-  function unlock(pass, remember) {
+  // One password POST mints a short session token for this tab only.
+  // The password is sent exactly as typed (no trimming), and nothing is
+  // remembered on the device for a later visit.
+  function unlock(pass) {
+    clearRememberToken();
     return request('/session', {
       method: 'POST',
-      json: { password: pass, remember: !!remember }
+      json: { password: pass }
     }).then(function (data) {
+      clearRememberToken();
       setSessionToken(data.token, data.expires);
-      setRememberToken(remember ? (data.rememberToken || '') : '');
       return data;
     });
   }
 
   function isUnlocked() {
-    return !!(sessionToken() || rememberToken());
+    clearRememberToken();
+    return !!sessionToken();
   }
 
   function ensureToken() {
+    clearRememberToken();
     var session = sessionToken();
     if (session) return Promise.resolve(session);
-    var remembered = rememberToken();
-    if (remembered) return Promise.resolve(remembered);
     return Promise.reject(new Error('Unlock the private store first.'));
   }
 
@@ -350,13 +348,14 @@ window.Vault = (function () {
 
   function lock() {
     clearSessionToken();
-    setRememberToken('');
+    clearRememberToken();
   }
+
+  // Clean up any remember token left by an older version on first load.
+  clearRememberToken();
 
   return {
     workerUrl: workerUrl,
-    rememberToken: rememberToken,
-    setRememberToken: setRememberToken,
     sessionToken: sessionToken,
     unlock: unlock,
     isUnlocked: isUnlocked,
