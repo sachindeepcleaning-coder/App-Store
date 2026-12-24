@@ -495,7 +495,7 @@
     function unlockStore(pass) {
       lockError.hidden = true;
       lockBtn.disabled = true;
-      var signIn = window.Vault.unlock(pass);
+      var signIn = window.Vault.unlock(document.getElementById('lockEmail').value, pass);
 
       return signIn.then(function () {
         lockPassword.value = '';
@@ -505,7 +505,7 @@
         });
       }).catch(function (err) {
         lockError.textContent = err && err.status === 401
-          ? 'That password is not correct.'
+          ? 'OTP galat hai.'
           : (err && err.status === 429
             ? 'Too many attempts. Wait a minute and try again.'
             : (err && err.message ? err.message : 'Could not reach the store.'));
@@ -515,11 +515,21 @@
       });
     }
 
+    document.getElementById('otpBtn').addEventListener('click', function () {
+      var email = document.getElementById('lockEmail').value;
+      if (!email) { lockError.textContent = 'Admin email daalo.'; lockError.hidden = false; return; }
+      window.Vault.requestOtp(email).then(function () {
+        lockError.textContent = 'OTP email par bhej diya.'; lockError.hidden = false;
+      }).catch(function (err) {
+        lockError.textContent = err && err.message ? err.message : 'OTP nahi gaya.';
+        lockError.hidden = false;
+      });
+    });
     lockForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var pass = lockPassword.value;
       if (!pass) {
-        lockError.textContent = 'Enter your password.';
+        lockError.textContent = 'OTP daalo.';
         lockError.hidden = false;
         return;
       }

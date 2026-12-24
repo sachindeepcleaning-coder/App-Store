@@ -100,6 +100,8 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-links">
+      <a class="footer-link" href="https://sachin-crm.pages.dev/" target="_blank" rel="noopener noreferrer">CRM <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
       <a class="footer-link" href="https://visit-log.sachindeepcleaning.workers.dev/admin" target="_blank" rel="noopener noreferrer">Visit Log &mdash; Admin <span class="arrow" aria-hidden="true">&#8599;</span></a>
       <span class="footer-sep" aria-hidden="true">&middot;</span>
       <a class="footer-link" href="https://email-form-lead.web.app/" target="_blank" rel="noopener noreferrer">Email Lead Form <span class="arrow" aria-hidden="true">&#8599;</span></a>
@@ -128,8 +130,10 @@
   <form class="lock-card" id="lockForm" autocomplete="off">
     <span class="brand-mark" aria-hidden="true">SA</span>
     <h1>Sachin App Store</h1>
-    <p class="lock-sub">This store is private. Enter your password to continue.</p>
-    <input class="lock-input" type="password" id="lockPassword" placeholder="Password" autocomplete="current-password" aria-label="Store password">
+    <p class="lock-sub">This store is private. Admin email par OTP aayega.</p>
+    <input class="lock-input" type="email" id="lockEmail" placeholder="Admin email" autocomplete="email" aria-label="Admin email">
+    <button class="btn btn-primary" type="button" id="otpBtn">OTP Bhejo</button>
+    <input class="lock-input" type="text" inputmode="numeric" maxlength="6" id="lockPassword" placeholder="6-digit OTP" autocomplete="one-time-code" aria-label="OTP">
     <button class="btn btn-primary" type="submit" id="lockBtn">Unlock</button>
     <p class="lock-error" id="lockError" hidden></p>
   </form>

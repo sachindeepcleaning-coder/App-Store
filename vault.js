@@ -147,11 +147,14 @@ window.Vault = (function () {
   // One password POST mints a short session token for this tab only.
   // The password is sent exactly as typed (no trimming), and nothing is
   // remembered on the device for a later visit.
-  function unlock(pass) {
+  function requestOtp(email) {
+    return request('/session', { method: 'POST', json: { email: email, action: 'request' } });
+  }
+  function unlock(email, otp) {
     clearRememberToken();
     return request('/session', {
       method: 'POST',
-      json: { password: pass }
+      json: { email: email, otp: otp }
     }).then(function (data) {
       clearRememberToken();
       setSessionToken(data.token, data.expires);
@@ -357,7 +360,7 @@ window.Vault = (function () {
   return {
     workerUrl: workerUrl,
     sessionToken: sessionToken,
-    unlock: unlock,
+    unlock: unlock, requestOtp: requestOtp,
     isUnlocked: isUnlocked,
     lock: lock,
     catalogue: catalogue,
